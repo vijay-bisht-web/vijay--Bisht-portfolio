@@ -46,7 +46,20 @@ a{color:inherit}
 .proj .big{font-size:clamp(48px,7.2vw,104px)}
 .pill.ghost{background:transparent;color:var(--ink)!important;border:1px solid var(--line)!important}
 .pill.ghost:hover{background:var(--glass-hi);border-color:#fff!important}
-@media(max-width:700px){.top .brand span,.top nav a.hide-sm{display:none}.top nav{gap:14px}}
+#menu-btn{display:none}
+@media(max-width:700px){
+.top .brand span{display:none}
+#menu-btn{display:grid;place-content:center;gap:5px;width:44px;height:44px;margin-right:-8px;padding:0;background:transparent;border:0;color:var(--ink);cursor:pointer}
+#menu-btn i{display:block;width:24px;height:2px;border-radius:2px;background:currentColor;transition:transform .25s,opacity .2s}
+#menu-btn[aria-expanded="true"] i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+#menu-btn[aria-expanded="true"] i:nth-child(2){opacity:0}
+#menu-btn[aria-expanded="true"] i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.top nav#menu{position:absolute;top:100%;left:12px;right:12px;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:8px 18px 18px;border-radius:16px;background:#fff;color:#1b1b1b;box-shadow:0 18px 40px rgba(0,0,0,.3);max-height:calc(100vh - 90px);overflow-y:auto;visibility:hidden;opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s,visibility .2s}
+.top nav#menu.open{visibility:visible;opacity:1;transform:none}
+.top nav#menu a{color:#1b1b1b;font-size:17px;padding:15px 2px;border-bottom:1px solid rgba(0,0,0,.1)}
+.top nav#menu a.cur{color:#c8102e;font-weight:700}
+.top nav#menu a.pill{justify-content:center;margin-top:14px;padding:13px 18px;background:#c8102e;color:#fff!important;font-size:15px}
+}
 
 /* sticky section index */
 #index{position:fixed;left:max(24px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-35%);z-index:20;font-family:var(--mono);font-size:13px;display:flex;flex-direction:column;gap:2px}
@@ -201,13 +214,14 @@ button.pill{cursor:pointer}
 
 <header class="top">
   <a class="brand" href="#home">Vijay Bisht <span>Portfolio 2026</span></a>
-  <nav>
-    <a href="#home" data-nav="home" class="cur hide-sm">Home</a>
+  <button type="button" id="menu-btn" aria-label="Menu" aria-controls="menu" aria-expanded="false"><i></i><i></i><i></i></button>
+  <nav id="menu">
+    <a href="#home" data-nav="home" class="cur">Home</a>
     <a href="#about" data-nav="about">About</a>
     <a href="#services" data-nav="services">Services</a>
     <a href="#projects" data-nav="projects">Projects</a>
     <a href="#apps" data-nav="apps">Apps</a>
-    <a class="pill hide-sm" id="wa-top" href="#" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="pill" id="wa-top" href="#" target="_blank" rel="noopener">WhatsApp</a>
   </nav>
 </header>
 
@@ -644,6 +658,14 @@ button.pill{cursor:pointer}
     es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('go');goObs.unobserve(e.target)}});
   },{threshold:.3}):null;
   $$('.big').forEach(function(h){goObs?goObs.observe(h):h.classList.add('go')});
+
+  /* ---------- mobile menu ---------- */
+  var menu=$('#menu'),menuBtn=$('#menu-btn');
+  function setMenu(open){menu.classList.toggle('open',open);menuBtn.setAttribute('aria-expanded',open)}
+  menuBtn.addEventListener('click',function(){setMenu(!menu.classList.contains('open'))});
+  document.addEventListener('click',function(e){if(!menuBtn.contains(e.target)&&(!menu.contains(e.target)||e.target.closest('a')))setMenu(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')setMenu(false)});
+  window.addEventListener('hashchange',function(){setMenu(false)});
 
   /* ---------- router ---------- */
   var view='home',secs=[],heads=[],idx=$('#index'),cur=-1;
